@@ -5,7 +5,7 @@ How the pieces of the volunteer analytics platform fit together, from Airtable t
 ## Overview
 
 ```mermaid
-flowchart LR
+flowchart TD
     AT[Airtable base] -->|REST API, incremental| SRC[dlt source.py<br/>allow / pseudonymize / unused]
     SRC --> RUN[dlt run.py]
     CUR[cursors.py] -.->|MAX last_modified| DEST
