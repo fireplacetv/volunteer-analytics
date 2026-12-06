@@ -23,6 +23,7 @@ Subproject files add to the rules here. They don't replace them.
 ## Docs to read before changing related code
 
 - `README.md`: project structure and phases.
+- `docs/ARCHITECTURE.md`: how the components fit together, from Airtable to the published docs. Read it first if you're new to the repo.
 - `docs/SETUP.md`: Docker setup, running the pipeline, backfills, and troubleshooting.
 - `docs/ENVIRONMENT.md`: environment variables, including `DUCKDB_PATH` and `DESTINATION_TYPE`.
 - `docs/DECISIONS.md`: design decisions, including the PII approach and the `event_id = 0` convention. Read it before changing marts or ingestion.

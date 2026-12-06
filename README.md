@@ -8,7 +8,7 @@ This project extracts volunteer data from Airtable, transforms it with dlt and d
 
 ## Getting started
 
-See `docs/SETUP.md` for setup instructions.
+See `docs/SETUP.md` for setup instructions, and `docs/ARCHITECTURE.md` for how the components fit together.
 
 ## Project structure
 
