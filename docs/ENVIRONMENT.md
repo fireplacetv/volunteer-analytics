@@ -70,6 +70,12 @@ Path to the DuckDB database file, used when `DESTINATION_TYPE` is `duckdb` (the 
   DUCKDB_PATH=/data/openoakland.duckdb
   ```
 
+### DBT_OUTPUT_MODE
+Controls where dbt writes its models (see `dbt/macros/generate_schema_name.sql`). `production` writes to `stg_airtable` and `marts`. Any other value, including unset, writes to `dbt_<user>_<schema>`, which keeps each developer's output separate.
+
+### DBT_THREADS
+Number of threads dbt uses. Defaults to 1 when unset (set in `dbt/profiles.yml`). CI sets it to 4.
+
 ## How It Works
 
 Both dlt and dbt use the same `DUCKDB_PATH` environment variable:

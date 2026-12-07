@@ -22,7 +22,7 @@ docker compose run --rm dev python dlt/airtable_pipeline/run.py                 
 docker compose run --rm dev python -m unittest discover -s dlt/airtable_pipeline -p 'test_*.py' -v   # unit tests
 ```
 
-Both need the variables in `.env` (see `docs/ENVIRONMENT.md`), including `PII_HASH_KEY`. CI runs the unit tests on every change under `dbt/` or `.github/workflows/dbt.yml`.
+Both need the variables in `.env` (see `docs/ENVIRONMENT.md`), including `PII_HASH_KEY`. CI runs the unit tests (including `scripts/` tests) on changes under `dbt/`, `dlt/`, `scripts/`, the workflow, or `docker-compose.yml`.
 
 ## Field classification
 
@@ -54,11 +54,8 @@ Some `unused` entries are secrets, such as `Profile Update Link`. Keep them out 
 ## Destinations
 
 - `DESTINATION_TYPE` (default `duckdb`) selects the destination. Non-DuckDB destinations take their credentials from dlt's own variables, such as `DESTINATION__POSTGRES__CREDENTIALS`.
-- Don't hard-code a database path or destination in `source.py` or `run.py`. Keep destination details in `run.py`.
 - The pipeline dataset is `raw_airtable`, and dbt's `sources.yml` reads it. Renaming the dataset breaks dbt.
 
 ## Working conventions
 
-- Keep `source.py` free of destination code, so the same source works for any destination.
-- Pin dependency versions in `requirements.txt`. The image builds from these exact versions.
 - Don't commit `.dlt/` or any `*.duckdb` file. Both are gitignored.

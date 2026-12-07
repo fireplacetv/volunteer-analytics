@@ -66,13 +66,11 @@ The DuckDB file is shared by dlt and dbt through `DUCKDB_PATH`. dbt reads raw da
 
 ## Destinations
 
-`DESTINATION_TYPE` selects where dlt writes. The default is `duckdb`, which uses the file at `DUCKDB_PATH`. Any other dlt destination, such as Postgres, works for the load, and credentials come from dlt's own variables. dbt still reads only DuckDB, so the transformation stage isn't yet portable to other destinations.
+`DESTINATION_TYPE` selects where dlt writes (see [ENVIRONMENT.md](ENVIRONMENT.md)). dbt still reads only DuckDB, so the transformation stage isn't yet portable.
 
 ## Incremental loading
 
-- Each table's cursor is stored in the destination, not in `.dlt/`. Deleting `.dlt/` doesn't reset a load.
-- Dropping a raw table makes its next load a full one. Only records that still exist in Airtable come back.
-- A missing dataset or table counts as "nothing loaded yet". Any other error stops the run instead of silently forcing a full reload.
+Cursors live in the destination, and only a missing table forces a full reload. The rules are in `dlt/AGENTS.md`.
 
 ## Security boundaries
 
@@ -90,17 +88,9 @@ Pseudonymized data is still personal data. Keep the DuckDB file private, and pub
 On push to `main`, pull requests, and manual runs (when `dbt/`, `dlt/`, `scripts/`, the workflow, or `docker-compose.yml` change), the workflow:
 
 1. Builds the container image.
-2. Runs the dlt unit tests, then the dlt load.
+2. Runs the dlt and `scripts/` unit tests, then the dlt load.
 3. Runs `dbt deps && dbt parse && dbt run`, then `dbt test`.
 4. Generates a data report and posts it to the pull request.
 5. Generates the dbt docs and uploads `dbt/target/` as a Pages artifact.
 6. Comments on the pull request with the CI status.
 7. Deploys to GitHub Pages, on the `deploy-pages` job after `dbt` succeeds.
-
-## Where to look next
-
-- Choices and their reasons: [DECISIONS.md](DECISIONS.md)
-- Running the pipeline and recovering from problems: [SETUP.md](SETUP.md), [HANDOFF.md](HANDOFF.md)
-- Environment variables: [ENVIRONMENT.md](ENVIRONMENT.md)
-- Rules for agents: `AGENTS.md`, `dlt/AGENTS.md`, `dbt/AGENTS.md`
-- Planned work: [roadmap/](roadmap/)
