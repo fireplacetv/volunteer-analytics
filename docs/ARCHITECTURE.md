@@ -6,21 +6,31 @@ How the pieces of the volunteer analytics platform fit together, from Airtable t
 
 ```mermaid
 flowchart TD
-    AT[Airtable base] -->|REST API, incremental| SRC[dlt source.py<br/>allow / pseudonymize / unused]
-    SRC --> RUN[dlt run.py]
-    CUR[cursors.py] -.->|MAX last_modified| DEST
-    RUN --> DEST[(Destination<br/>DuckDB file or Postgres)]
-    DEST --> RAW[raw_airtable<br/>one table per Airtable table]
-    RAW --> STG[dbt staging views<br/>stg_*]
-    STG --> MART[dbt mart tables<br/>dim_* / fct_*]
-    MART --> DBTDOCS[dbt docs site]
-    DBTDOCS --> PAGES[GitHub Pages]
+    subgraph AIRTABLE["Airtable (SaaS)"]
+        AT[Volunteer, project, and event base]
+    end
+
+    subgraph RUNNER["Where the container runs: laptop (Docker) or GitHub Actions runner"]
+        DLT[dlt: extract, remove PII, load]
+        DEST[(DuckDB file<br/>or Postgres)]
+        DBT[dbt: staging, then marts]
+        DLT --> DEST --> DBT
+    end
+
+    subgraph PAGES_HOST["GitHub Pages"]
+        DOCS[dbt docs site]
+    end
+
+    AT -->|REST API, incremental| DLT
+    DBT --> DOCS
 ```
+
+The DuckDB file lives on the machine that runs the container. On a laptop it stays in `artifacts/`. In CI it's discarded when the job ends. Only the dbt docs are kept, on GitHub Pages.
 
 The system has two stages, run in order by one container command:
 
 1. **dlt** copies Airtable records into the destination, removing personal data on the way.
-2. **dbt** reads the raw tables and builds the staging and mart models.
+2. **dbt** builds the staging and mart models from those records.
 
 ## Components
 
@@ -31,9 +41,7 @@ The system has two stages, run in order by one container command:
 | PII handling | `dlt/airtable_pipeline/pii.py` | HMAC hashing, fake names from `wordlists/`, dropping unclassified fields |
 | Cursors | `dlt/airtable_pipeline/cursors.py` | Reads the latest `last_modified` from each destination table, so incremental loads match what actually landed |
 | Runner | `dlt/airtable_pipeline/run.py` | Chooses the destination from `DESTINATION_TYPE`, builds the dlt pipeline, and runs the load |
-| Staging models | `dbt/models/staging/` | One view per Airtable table, reading `json_blob` from `raw_airtable`. No business logic |
-| Mart models | `dbt/models/marts/` | Dimensions and facts built from staging. Business logic lives here |
-| dbt tests | `dbt/models/*/models.yml`, `dbt/tests/` | Generic and singular tests, with some failing the build and some only warning |
+| dbt models and tests | `dbt/` | Staging and mart models, plus the tests. See `dbt/AGENTS.md` |
 | Container | `Dockerfile`, `docker-compose.yml` | The single runtime environment for dlt, dbt, and tests. Mounts the repo at `/workspace` |
 | CI | `.github/workflows/dbt.yml` | Runs the unit tests, dlt, and dbt in the container. Publishes docs to GitHub Pages |
 
@@ -50,19 +58,7 @@ Raw personal values never leave the `source.py` step. The destination, dlt's sta
 
 ### 2. Transformation (dbt)
 
-1. `sources.yml` declares the `airtable` source over the `raw_airtable` schema.
-2. Staging models (`stg_volunteers`, `stg_projects`, `stg_events`, `stg_event_attendance`, `stg_project_volunteers`) are views over the raw tables. They read fields from `json_blob` and don't apply business logic.
-3. Mart models build the dimensions (`dim_volunteer`, `dim_project`, `dim_event`) and facts (`fct_attendance`, `fct_project_volunteer`) from staging.
-4. Attendance joins to volunteers on `email_hash`, read from `stg_volunteers`. Names, emails, and unused fields never reach the marts.
-
-### 3. Schema names
-
-Where dbt writes depends on `DBT_OUTPUT_MODE` (see `dbt/macros/generate_schema_name.sql`):
-
-- **`production`:** models go to `stg_airtable` and `marts`.
-- **Anything else (the default):** models go to `dbt_<user>_<schema>`, which keeps each developer's output separate.
-
-The DuckDB file is shared by dlt and dbt through `DUCKDB_PATH`. dbt reads raw data from `raw_airtable`, regardless of output mode.
+dbt reads the raw tables, builds staging views over them, and then builds the mart tables. Marts join on `email_hash` and record IDs, never on personal fields. Model-level details are in `dbt/AGENTS.md`.
 
 ## Destinations
 

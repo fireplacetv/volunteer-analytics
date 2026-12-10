@@ -4,13 +4,11 @@ Guidance for working in `dbt/`. The root `AGENTS.md` also applies.
 
 ## Layout
 
-- `models/sources.yml`: the `airtable` source, pointing at the `raw_airtable` schema that dlt writes.
-- `models/staging/`: `stg_*` models, materialized as views. Each is 1:1 with one Airtable table, and reads `json_blob` from the source. Staging holds no business logic.
-- `models/marts/`: `dim_*` and `fct_*` models, materialized as tables under the `marts` schema.
-- `models/*/models.yml`: generic tests and column docs.
-- `tests/`: singular tests. Each file returns the rows that count as failures. Check `config(severity = ...)` at the top of a file to see whether it warns or fails.
-- `macros/`: `generate_schema_name.sql` sets schema names, and `duckdb__deduplicate.sql` is a DuckDB-specific override for dbt_utils.
-- `packages.yml`: dbt_utils. Run `dbt deps` after changing it.
+- `models/sources.yml`: the `airtable` source, reading the `raw_airtable` schema that dlt writes.
+- `models/staging/`: `stg_*` views, one per Airtable table, reading `json_blob`. No business logic.
+- `models/marts/`: `dim_*` and `fct_*` tables.
+- `macros/duckdb__deduplicate.sql`: DuckDB override for dbt_utils deduplication (see the rules below).
+- Schema names: `macros/generate_schema_name.sql` uses `DBT_OUTPUT_MODE`. In `production`, models go to `stg_airtable` and `marts`. Otherwise they go to `dbt_<user>_<schema>`, so each developer's output stays separate.
 
 ## Commands
 
