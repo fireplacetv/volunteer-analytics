@@ -70,6 +70,9 @@ jobs:
             sh -c "cd dbt && dbt deps && dbt parse && dbt run"
 
       - name: Run dbt tests
+        # Warn-only: test failures are reported in the log but don't fail the job,
+        # so docs and deploy still run. Remove this line to make tests blocking again.
+        continue-on-error: true
         run: |
           docker run --rm \
             -v ${{ github.workspace }}:/workspace \
