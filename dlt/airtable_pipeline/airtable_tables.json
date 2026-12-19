@@ -62,6 +62,7 @@
     "Projects": {
       "id": "tblHHxE6GynJ5LXg1",
       "allow": [
+        "Volunteers",
         "project_id",
         "project_number",
         "name",

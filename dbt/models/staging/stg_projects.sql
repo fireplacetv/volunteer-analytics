@@ -9,6 +9,7 @@ select
     json_extract_string(json_blob, '$.project_id') as project_id,
     json_extract_string(json_blob, '$.project_number') as project_number,
     json_extract_string(json_blob, '$.name') as project_name,
+    json_extract(json_blob, '$.Volunteers') as volunteer_record_ids,
     json_extract_string(json_blob, '$.status') as status,
     json_extract_string(json_blob, '$.stakeholder') as stakeholder,
     json_extract_string(json_blob, '$.description') as description,
