@@ -159,7 +159,7 @@ If Airtable field names change, update the field lists in `dlt/airtable_pipeline
 | stg_volunteers | Volunteers | status, joined_date, employment_status, hours_per_month, state, timezone, board_leadership_experience, grant_writing_experience |
 | stg_projects | Projects | project_id (auto-ID), name, status, stakeholder, description, start_date, end_date |
 | stg_events | Events | event_id (auto-ID), name, type (or event_type field), event_date, description |
-| stg_event_attendance | Event attendance | attendance_id, event_id, Event (link), Volunteer (link), Email, Date |
+| stg_event_attendance | Event attendance | attendance_id, event_id, Email, Date |
 | stg_project_volunteers | Project volunteers | Volunteer Email (link array of record IDs), Project (link array), role, commitment_date, end_date, status, outreach_N_date, declined |
 
 **If a field name changes:**

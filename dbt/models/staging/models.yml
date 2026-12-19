@@ -133,10 +133,6 @@ models:
         description: Keyed HMAC-SHA256 of the attendee's normalized email (pseudonymized at ingestion). Used to match check-ins to volunteers.
       - name: event_id
         description: Event ID (links to dim_event; 0 = monthly meetings)
-      - name: event_record_ids
-        description: JSON array of linked event record IDs from Airtable
-      - name: volunteer_record_ids
-        description: JSON array of linked volunteer record IDs from Airtable (null when the check-in isn't linked)
       - name: date
         description: Date of attendance (hard not_null test in fct_attendance for monthly meeting tracking)
         data_tests:

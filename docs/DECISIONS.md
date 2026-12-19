@@ -59,7 +59,7 @@ Raw PII never reaches DuckDB, dlt's local state, or the dbt docs site.
 | Table | Pseudonymized | Unused |
 |-------|---------------|--------|
 | Volunteers | `email` (hash), `first_name`, `last_name` (fake) | pronouns, age_range, race, city, accommodations, linkedin, github, website_portfolio, slack_handle, Profile Update Link, full_name, Events (free text), other_notes, prior_volunteer_experience, project_interests, engagement_goals, language_select, vetting fields, linked-record back-references |
-| Event attendance | `Email` (hash), `Name` (fake) | notes, Attendance Notes, Type (from Event) |
+| Event attendance | `Email` (hash), `Name` (fake) | notes, Attendance Notes, Event and Volunteer (links), Type (from Event) |
 | Events | — | Created By, Check-in URL, QR code, Event URL, GDrive, Event Attendance (free text), linked-record back-references |
 | Project volunteers | — | notes, decline_reason (may be free text), Name and the first/last name lookups (real names), ID lookups |
 | Projects | — | Project Lead(s), Is Lead Active?, Github Link, Project Folder URL, notes and other free text, Outreach Log lookups, linked-record back-references |

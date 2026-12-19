@@ -9,8 +9,6 @@ renamed as (
         last_modified,
         json_extract_string(json_blob, '$.attendance_id') as attendance_id,
         json_extract_string(json_blob, '$.event_id') as event_id,
-        json_extract(json_blob, '$.Event') as event_record_ids,
-        json_extract(json_blob, '$.Volunteer') as volunteer_record_ids,
         try_cast(json_extract_string(json_blob, '$.Date') as date) as date,
         -- Keyed hash of the normalized email, set at ingestion (dlt/airtable_pipeline/pii.py)
         json_extract_string(json_blob, '$.email_hash') as email_hash

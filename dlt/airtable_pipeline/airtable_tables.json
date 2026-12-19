@@ -165,8 +165,6 @@
         "event_id",
         "Date",
         "status",
-        "Event",
-        "Volunteer",
         "Last Modified"
       ],
       "pseudonymize": {
@@ -176,7 +174,9 @@
       "unused": {
         "notes": "Internal free text",
         "Attendance Notes": "Internal free text",
-        "Type (from Event)": "Lookup; available by joining to Events"
+        "Type (from Event)": "Lookup; available by joining to Events",
+        "Event": "Linked record; event_id already identifies the event",
+        "Volunteer": "Linked record identifying a person; volunteers are matched on email_hash instead"
       }
     }
   }
