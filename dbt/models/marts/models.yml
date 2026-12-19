@@ -249,3 +249,43 @@ models:
 
       - name: airtable_modified_at
         description: Last modified timestamp in Airtable (audit trail).
+
+  - name: bridge_project_volunteer
+    description: One row per project and volunteer, from the volunteer records linked on each project. Volunteers are keyed on email_hash. For role, dates, status and outreach, use fct_project_volunteer.
+    config:
+      materialized: table
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [project_record_id, email_hash]
+          config:
+            where: email_hash is not null
+    columns:
+      - name: project_id
+        description: FK to dim_project.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_project')
+              field: project_id
+
+      - name: project_record_id
+        description: Airtable record ID of the project. Links to dim_project.airtable_record_id.
+        data_tests:
+          - not_null
+
+      - name: email_hash
+        description: Volunteer key. Keyed HMAC-SHA256 of the normalized email. Null when the volunteer record has no email. Not unique in stg_volunteers, so join to dim_volunteer on volunteer_id.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: volunteer_id
+        description: FK to dim_volunteer (Airtable record ID). If several linked records share an email, the earliest created one.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_volunteer')
+              field: volunteer_id
+              config:
+                severity: warn

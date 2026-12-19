@@ -46,6 +46,11 @@ cd dbt && dbt docs generate && open target/index.html
    - Arrays expanded from json_blob: volunteer_id[0], project_id[0]
    - Outreach tracking: count and latest date/status derived from outreach_N_date/status
 
+6. **bridge_project_volunteer** — One row per project and volunteer, from the `Volunteers` links on each project.
+   - Key: `project_record_id` + `email_hash`
+   - Foreign keys: volunteer_id → dim_volunteer, project_id → dim_project
+   - `email_hash` can be shared by several volunteer records, so join to dim_volunteer on `volunteer_id`
+
 ### Tests
 
 **Generic tests** (in `dbt/models/*/models.yml`):

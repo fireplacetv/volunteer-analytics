@@ -29,6 +29,19 @@
 
 ---
 
+## Project Volunteers Keyed on email_hash
+
+**Decision:** dlt loads the `Volunteers` linked-record field on Projects (record IDs only). `bridge_project_volunteer` unpacks it in dbt into one row per project and volunteer, keyed on `project_record_id` + `email_hash`.
+
+**Why:** Airtable links hold record IDs, not emails, and `stg_volunteers` already has the hash. Looking it up in dbt avoids an extra Volunteers fetch on every dlt run.
+
+**Trade-offs:**
+- `email_hash` is not unique across volunteer records, so join to `dim_volunteer` on `volunteer_id`. Records sharing an email on the same project collapse to the earliest created.
+- The hash is in a mart. It is pseudonymized personal data, so keep it out of public reporting.
+- The links carry no role, dates or status. Those stay in `fct_project_volunteer`.
+
+---
+
 ## PII Handled at dlt Ingestion (Allowlist + Pseudonymization)
 
 **Decision:** Every Airtable field is classified per table in `dlt/airtable_pipeline/airtable_tables.json`:
@@ -46,7 +59,7 @@ Raw PII never reaches DuckDB, dlt's local state, or the dbt docs site.
 - *Allowlist, not blocklist:* a new sensitive field added in Airtable stays out until someone classifies it.
 - *At dlt, not dbt staging:* staging models are views over `raw_airtable`, so masking in dbt would leave raw PII in the DuckDB file. A key in model SQL would also be rendered into `dbt/target/`, which CI publishes to GitHub Pages.
 - *Keyed hash, not plain SHA-256:* emails are guessable, so anyone with a list of addresses could hash them and match. Without `PII_HASH_KEY` they can't.
-- *Email hash as the join key:* `fct_attendance` matches check-ins to volunteers on `email_hash`, read from `stg_volunteers` so the hash never enters the marts.
+- *Email hash as the join key:* `fct_attendance` matches check-ins to volunteers on `email_hash`, read from `stg_volunteers`. The only mart that exposes the hash is `bridge_project_volunteer` (see below).
 
 **Trade-offs:**
 - Fake names can collide (two people can both be "Brave Otter"). They are for readability only; join on record IDs or `email_hash`.
