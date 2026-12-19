@@ -47,7 +47,7 @@ The `.env` file in the repo root must define `AIRTABLE_API_KEY`, `AIRTABLE_BASE_
 - **Never commit secrets.** `.env` and `.env.local` are gitignored, but `.env.prod` (described in `docs/ENVIRONMENT.md`) is not, so check `git status` before committing any env file. Never print or paste secret values, and never add real keys to any file.
 - **Don't hand-edit generated output.** `artifacts/`, `dbt/target/`, `dbt/logs/`, `dbt/dbt_packages/`, and `dlt/airtable_pipeline/.dlt/` are generated and gitignored.
 - **Keep raw PII out of the outputs.** Raw personal data must never reach the DuckDB file, the marts, or the published docs. Classification and pseudonymization rules are in `dlt/AGENTS.md`.
-- **Don't reset the database casually.** Deleting the DuckDB file loses all historical data. Dropping a raw table forces a full reload, which only brings back records that still exist in Airtable.
+- **Don't reset the database casually.** Deleting the DuckDB file loses all historical data. Emptying a raw table forces a full reload, which only brings back records that still exist in Airtable.
 
 ## Working conventions
 

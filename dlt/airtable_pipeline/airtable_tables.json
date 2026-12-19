@@ -49,7 +49,14 @@
         "vetting_notes": "Internal only: never ingest",
         "internal_admin_notes": "Internal only: never ingest",
         "Meeting Attendance": "Linked-record back-reference; the relationship is loaded from the junction table",
-        "Project Volunteers": "Linked-record back-reference; the relationship is loaded from the junction table"
+        "Project Volunteers": "Linked-record back-reference; the relationship is loaded from the junction table",
+        "full_name": "PII: real name (formula over first_name and last_name)",
+        "Projects": "Linked-record back-reference; the relationship is loaded from the junction table",
+        "Event Attendance": "Linked-record back-reference; the relationship is loaded from the junction table",
+        "Outreach Log": "Linked-record back-reference; the Outreach Log table is not loaded",
+        "Event Volunteers": "Linked-record back-reference; the Event Volunteers table is not loaded",
+        "Events": "PII risk: undocumented free text",
+        "Event Attendance copy": "Empty leftover copy of a linked-record field"
       }
     },
     "Projects": {
@@ -63,11 +70,28 @@
         "description",
         "start_date",
         "end_date",
+        "Technology",
+        "Slack Channel",
+        "Do We Want to Work On This?",
+        "Resource Type",
         "Last Modified"
       ],
       "pseudonymize": {},
       "unused": {
-        "Project Volunteers": "Linked-record back-reference; the relationship is loaded from the junction table"
+        "Project Volunteers": "Linked-record back-reference; the relationship is loaded from the junction table",
+        "Volunteer Assignments": "Linked-record back-reference; the relationship is loaded from the junction table",
+        "Volunteers": "Linked-record back-reference; the relationship is loaded from the junction table",
+        "Outreach Log": "Linked-record back-reference; the Outreach Log table is not loaded",
+        "Project Lead(s)": "PII: names people",
+        "Is Lead Active?": "PII risk: free text about a person",
+        "Github Link": "PII risk: some repos are under personal accounts, which identify the person",
+        "Project Folder URL": "Possible secret: a shared link may grant access to documents",
+        "Documentation Notes": "PII risk: free text, may contain document links",
+        "Slack Channel Notes": "PII risk: free text",
+        "Notes": "PII risk: free text",
+        "Community Partners": "PII risk: free text, may name contacts",
+        "Notes (from Outreach Log)": "PII risk: free text about volunteers",
+        "Status (from Outreach Log)": "Lookup of a table that is not loaded"
       }
     },
     "Project volunteers": {
@@ -87,12 +111,19 @@
         "outreach_2_status",
         "outreach_3_status",
         "declined",
+        "Volunteer Email",
+        "Project",
         "Last Modified"
       ],
       "pseudonymize": {},
       "unused": {
         "notes": "Internal free text",
-        "decline_reason": "PII risk: free text about personal circumstances"
+        "decline_reason": "PII risk: free text about personal circumstances",
+        "Name": "PII: formula containing the volunteer's real name",
+        "first_name (from Volunteer Email)": "PII: real name",
+        "last_name (from Volunteer Email)": "PII: real name",
+        "volunteer_id (from Volunteer Email)": "Lookup; available by joining to Volunteers",
+        "project_id (from project_id)": "Lookup; available by joining to Projects"
       }
     },
     "Events": {
@@ -107,6 +138,7 @@
         "location",
         "status",
         "created_by_id",
+        "Slack Channel",
         "Last Modified",
         "Name",
         "Description",
@@ -117,7 +149,13 @@
       "unused": {
         "Created By": "PII: Airtable collaborator (name and email)",
         "Check-in URL": "Secret: anyone with it could submit check-ins",
-        "QR code": "Secret: anyone with it could submit check-ins"
+        "QR code": "Secret: anyone with it could submit check-ins",
+        "Event URL": "Possible secret: may be a private meeting link",
+        "GDrive": "Possible secret: a shared link may grant access to documents",
+        "Event Attendees": "Linked-record back-reference; the relationship is loaded from the junction table",
+        "Event Volunteers": "Linked-record back-reference; the Event Volunteers table is not loaded",
+        "Event Attendance": "PII risk: undocumented free text",
+        "Event Attendance copy": "Empty leftover copy of a linked-record field"
       }
     },
     "Event attendance": {
@@ -134,7 +172,11 @@
         "Name": "full_name"
       },
       "unused": {
-        "notes": "Internal free text"
+        "notes": "Internal free text",
+        "Attendance Notes": "Internal free text",
+        "Type (from Event)": "Lookup; available by joining to Events",
+        "Event": "Linked record; event_id already identifies the event",
+        "Volunteer": "Linked record identifying a person; volunteers are matched on email_hash instead"
       }
     }
   }

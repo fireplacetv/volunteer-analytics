@@ -126,17 +126,20 @@ The pipeline uses the `last_modified` timestamp field in Airtable to load only c
 
 ### What Happens During a Backfill
 
-If you need to force a full reload of all records (e.g., after a schema change, or to verify data consistency), drop the raw table. The cursor is computed from the table itself, so a missing table means a full load for that table. Deleting `dlt/airtable_pipeline/.dlt/` does **not** reset it.
+If you need to force a full reload of all records (e.g., after a schema change, or to verify data consistency), empty the raw table. The cursor is computed from the table itself, so an empty table means a full load for that table. Deleting `dlt/airtable_pipeline/.dlt/` does **not** reset it.
+
+Use `DELETE FROM`, not `DROP TABLE`: dlt may not recreate a dropped table, and the load then fails partway. Back up the DuckDB file first.
 
 ```bash
-# Drop the raw table(s) to reset the cursor
-docker compose run --rm dev python -c "import duckdb; duckdb.connect('artifacts/openoakland.duckdb').execute('DROP TABLE raw_airtable.volunteers')"
+# Back up the database, then empty the raw table(s) to reset the cursor
+cp artifacts/openoakland.duckdb artifacts/openoakland.backup.duckdb
+docker compose run --rm dev python -c "import duckdb; duckdb.connect('artifacts/openoakland.duckdb').execute('DELETE FROM raw_airtable.volunteers')"
 
-# Then run the pipeline — it will do a full load of the dropped table(s)
-docker compose run --rm dev bash -c "python dlt/airtable_pipeline/run.py && dbt run && dbt test"
+# Then run the pipeline — it will do a full load of the emptied table(s)
+docker compose run --rm dev bash -c "python dlt/airtable_pipeline/run.py && cd dbt && dbt deps && dbt run && dbt test"
 ```
 
-**Important:** The dropped table is empty until the reload finishes, and the reload brings back only records that still exist in Airtable. Records deleted in Airtable are gone from the reloaded table. **If you delete and recreate the DuckDB file, all historical data is lost**. Plan data recovery strategies before doing full table replacements.
+**Important:** The table is empty until the reload finishes, and the reload brings back only records that still exist in Airtable. Records deleted in Airtable are gone from the reloaded table. **If you delete and recreate the DuckDB file, all historical data is lost**. Plan data recovery strategies before doing full table replacements.
 
 ### Data History Limitations (Phase 1)
 
