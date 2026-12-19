@@ -66,6 +66,14 @@ models:
         description: Project start date
       - name: end_date
         description: Project end date (null until formally closed)
+      - name: technology
+        description: Technologies used by the project (free text)
+      - name: slack_channel
+        description: Project Slack channel name
+      - name: work_interest
+        description: Whether Open Oakland wants to work on the project (yes / maybe / no)
+      - name: resource_type
+        description: Type of resource, carried over from an older project list
 
   - name: stg_project_volunteers
     description: Bridge table linking volunteers to projects. Stores linked records and outreach tracking data. Array extraction [0] happens in fct_project_volunteer.
@@ -102,6 +110,8 @@ models:
         description: Event description
       - name: event_date
         description: Date when the event occurs (2 nulls detected in source data)
+      - name: slack_channel
+        description: Event Slack channel name
       - name: json_blob
         description: All Airtable fields stored as JSON, including event_type, status, location, creator info
 
@@ -123,8 +133,10 @@ models:
         description: Keyed HMAC-SHA256 of the attendee's normalized email (pseudonymized at ingestion). Used to match check-ins to volunteers.
       - name: event_id
         description: Event ID (links to dim_event; 0 = monthly meetings)
-      - name: volunteer_id
-        description: Volunteer ID (links to dim_volunteer; may be null for orphaned records)
+      - name: event_record_ids
+        description: JSON array of linked event record IDs from Airtable
+      - name: volunteer_record_ids
+        description: JSON array of linked volunteer record IDs from Airtable (null when the check-in isn't linked)
       - name: date
         description: Date of attendance (hard not_null test in fct_attendance for monthly meeting tracking)
         data_tests:

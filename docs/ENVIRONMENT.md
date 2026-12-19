@@ -13,7 +13,7 @@ This project uses environment variables for configuration. Set these in your `.e
    ```bash
    AIRTABLE_API_KEY=your_key_here
    AIRTABLE_BASE_ID=your_base_id_here
-   DUCKDB_PATH=artifacts/openoakland.duckdb
+   DUCKDB_PATH=/workspace/artifacts/openoakland.duckdb
    ```
 
 3. Load the environment before running the pipeline:
@@ -54,13 +54,15 @@ Switching destinations needs no code change: the incremental cursor is read from
 ### DUCKDB_PATH
 Path to the DuckDB database file, used when `DESTINATION_TYPE` is `duckdb` (the default). Both dlt and dbt use this same path.
 
+Use an absolute path. dbt runs from `dbt/`, so it would look for a relative path in the wrong folder.
+
 **Options:**
-- **Relative path** (default, relative to project root):
+- **In the repo** (default; the repo is mounted at `/workspace` in the dev container):
   ```
-  DUCKDB_PATH=artifacts/openoakland.duckdb
+  DUCKDB_PATH=/workspace/artifacts/openoakland.duckdb
   ```
 
-- **Absolute path** (same for all environments):
+- **Another location**:
   ```
   DUCKDB_PATH=/var/data/volunteer_analytics/openoakland.duckdb
   ```
@@ -112,7 +114,7 @@ services:
 ### Development
 In `.env`:
 ```
-DUCKDB_PATH=artifacts/openoakland.duckdb
+DUCKDB_PATH=/workspace/artifacts/openoakland.duckdb
 ```
 
 ### Production

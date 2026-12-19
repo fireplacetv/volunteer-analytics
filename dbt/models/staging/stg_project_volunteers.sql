@@ -1,9 +1,11 @@
 select
     id,
     created_time,
-    json_extract_string(json_blob, '$.join_id') as join_id,
-    json_extract_string(json_blob, '$.volunteer_id[0]') as volunteer_id,
-    json_extract_string(json_blob, '$.project_id[0]') as project_record_id,
+    -- Airtable no longer has a join_id field; the record ID is the key
+    id as join_id,
+    -- Despite its name, "Volunteer Email" is a linked-record field holding record IDs
+    json_extract_string(json_blob, '$."Volunteer Email"[0]') as volunteer_id,
+    json_extract_string(json_blob, '$.Project[0]') as project_record_id,
     json_extract_string(json_blob, '$.role') as role,
     try_cast(json_extract_string(json_blob, '$.commitment_date') as date) as commitment_date,
     try_cast(json_extract_string(json_blob, '$.end_date') as date) as end_date,

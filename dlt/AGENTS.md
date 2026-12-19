@@ -47,7 +47,7 @@ Some `unused` entries are secrets, such as `Profile Update Link`. Keep them out 
 ## Incremental loading
 
 - The cursor is the latest `last_modified` already in the destination (`cursors.py`). It is not read from `.dlt/` state.
-- Deleting `dlt/airtable_pipeline/.dlt/` doesn't reset a load. Dropping the raw table does, and that forces a full reload of that table.
+- Deleting `dlt/airtable_pipeline/.dlt/` doesn't reset a load. Emptying the raw table (`DELETE FROM`, not `DROP TABLE`) does, and that forces a full reload of that table.
 - `cursors.py` treats only a missing dataset or table as "nothing loaded yet". Other errors must fail the run, not trigger a silent full reload. Don't weaken that.
 - Merges use `primary_key="id"`, so reloads update rows in place.
 

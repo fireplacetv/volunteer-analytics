@@ -17,7 +17,7 @@
 
 ## Array Expansion in Marts, Not Staging
 
-**Decision:** Linked record fields (volunteer_id, project_id) are stored as arrays in staging json_blob. Extraction to [0] index happens in `fct_project_volunteer` SQL, not in staging.
+**Decision:** Linked record fields (`Volunteer Email`, `Project`; formerly `volunteer_id`, `project_id`) are stored as arrays in staging json_blob. Extraction to [0] index happens in `fct_project_volunteer` SQL, not in staging.
 
 **Why:** Staging is 1:1 with Airtable (raw extraction only). Marts handle business logic and interpretation. This keeps the separation of concerns clean.
 
@@ -58,11 +58,11 @@ Raw PII never reaches DuckDB, dlt's local state, or the dbt docs site.
 
 | Table | Pseudonymized | Unused |
 |-------|---------------|--------|
-| Volunteers | `email` (hash), `first_name`, `last_name` (fake) | pronouns, age_range, race, city, accommodations, linkedin, github, website_portfolio, slack_handle, Profile Update Link, other_notes, prior_volunteer_experience, project_interests, engagement_goals, language_select, vetting fields, linked-record back-references |
-| Event attendance | `Email` (hash), `Name` (fake) | notes |
-| Events | — | Created By, Check-in URL, QR code |
-| Project volunteers | — | notes, decline_reason (may be free text) |
-| Projects | — | Project Volunteers (back-reference) |
+| Volunteers | `email` (hash), `first_name`, `last_name` (fake) | pronouns, age_range, race, city, accommodations, linkedin, github, website_portfolio, slack_handle, Profile Update Link, full_name, Events (free text), other_notes, prior_volunteer_experience, project_interests, engagement_goals, language_select, vetting fields, linked-record back-references |
+| Event attendance | `Email` (hash), `Name` (fake) | notes, Attendance Notes, Type (from Event) |
+| Events | — | Created By, Check-in URL, QR code, Event URL, GDrive, Event Attendance (free text), linked-record back-references |
+| Project volunteers | — | notes, decline_reason (may be free text), Name and the first/last name lookups (real names), ID lookups |
+| Projects | — | Project Lead(s), Is Lead Active?, Github Link, Project Folder URL, notes and other free text, Outreach Log lookups, linked-record back-references |
 
 To start using a field: move it from `unused` to `allow` (or `pseudonymize`) in `airtable_tables.json`, then extract it in the staging model. `python dlt/airtable_pipeline/list_tables.py` prints every field per table.
 

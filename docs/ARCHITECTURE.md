@@ -67,7 +67,7 @@ dbt reads the raw tables, builds staging views over them, and then builds the ma
 ## Incremental loading
 
 - Each table's cursor is stored in the destination, not in `.dlt/`. Deleting `.dlt/` doesn't reset a load.
-- Dropping a raw table makes its next load a full one. Only records that still exist in Airtable come back.
+- Emptying a raw table makes its next load a full one. Only records that still exist in Airtable come back.
 - A missing dataset or table counts as "nothing loaded yet". Any other error stops the run instead of silently forcing a full reload.
 
 ## Security boundaries
