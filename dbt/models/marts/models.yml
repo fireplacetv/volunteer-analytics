@@ -289,3 +289,41 @@ models:
               field: volunteer_id
               config:
                 severity: warn
+
+  - name: fct_volunteer_activity
+    description: One row per volunteer, date and activity type. Several events on one day, or several projects, count once. For event or project detail, use fct_attendance or fct_project_volunteer.
+    config:
+      materialized: table
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [volunteer_id, email_hash, date, activity_type]
+    columns:
+      - name: volunteer_id
+        description: FK to dim_volunteer (Airtable record ID). Null for event check-ins whose email matches no volunteer record.
+        data_tests:
+          - relationships:
+              to: ref('dim_volunteer')
+              field: volunteer_id
+              config:
+                severity: warn
+
+      - name: email_hash
+        description: Keyed HMAC-SHA256 of the normalized email. Identifies attendees who have no volunteer record. Null when the volunteer record has no email.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: date
+        description: signup = the volunteer's joined_date; event = the check-in date; project = the date the model was built, so it moves forward on every run and keeps no history.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: activity_type
+        description: signup / event / project. Project covers every project_volunteers record, whatever its status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['signup', 'event', 'project']

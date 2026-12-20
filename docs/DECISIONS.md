@@ -42,6 +42,20 @@
 
 ---
 
+## Volunteer Activity Dates and Grain
+
+**Decision:** `fct_volunteer_activity` combines signups (`joined_date`), event check-ins (attendance date) and project involvement (the build date) into one row per volunteer, date and activity type.
+
+**Why:** Project involvement is ongoing and has no activity dates of its own, so it is dated the day the model is built. Check-ins that match no volunteer record are kept with a null `volunteer_id`, which is why the mart carries `email_hash`.
+
+**Trade-offs:**
+- Project rows move to the current date on every run, so the table holds no project history.
+- Every `project_volunteers` record counts, including completed ones.
+- Several events on one day, or several projects, count once. Use `fct_attendance` and `fct_project_volunteer` for counts.
+- The hash is pseudonymized personal data, so keep it out of public reporting.
+
+---
+
 ## PII Handled at dlt Ingestion (Allowlist + Pseudonymization)
 
 **Decision:** Every Airtable field is classified per table in `dlt/airtable_pipeline/airtable_tables.json`:
@@ -59,7 +73,7 @@ Raw PII never reaches DuckDB, dlt's local state, or the dbt docs site.
 - *Allowlist, not blocklist:* a new sensitive field added in Airtable stays out until someone classifies it.
 - *At dlt, not dbt staging:* staging models are views over `raw_airtable`, so masking in dbt would leave raw PII in the DuckDB file. A key in model SQL would also be rendered into `dbt/target/`, which CI publishes to GitHub Pages.
 - *Keyed hash, not plain SHA-256:* emails are guessable, so anyone with a list of addresses could hash them and match. Without `PII_HASH_KEY` they can't.
-- *Email hash as the join key:* `fct_attendance` matches check-ins to volunteers on `email_hash`, read from `stg_volunteers`. The only mart that exposes the hash is `bridge_project_volunteer` (see below).
+- *Email hash as the join key:* `fct_attendance` matches check-ins to volunteers on `email_hash`, read from `stg_volunteers`. The only marts that expose the hash are `bridge_project_volunteer` and `fct_volunteer_activity`.
 
 **Trade-offs:**
 - Fake names can collide (two people can both be "Brave Otter"). They are for readability only; join on record IDs or `email_hash`.
