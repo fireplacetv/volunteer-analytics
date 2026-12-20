@@ -1,6 +1,6 @@
-# Setup — Volunteer Analytics Platform (Phase 1+)
+# Setup — Volunteer Analytics Platform
 
-This is the Phase 1+ setup guide for local development. Everything runs in Docker containers, so **you only need Docker Desktop installed** — no Python, dlt, or dbt installation needed. For how the pieces fit together, see `ARCHITECTURE.md`.
+This is the setup guide for local development. Everything runs in Docker containers, so **you only need Docker Desktop installed** — no Python, dlt, or dbt installation needed. For how the pieces fit together, see `ARCHITECTURE.md`.
 
 ## Prerequisites
 
@@ -14,18 +14,21 @@ That's it. No Python version management, no pip conflicts, no version drift betw
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/openoakland/volunteer-analytics.git
+git clone https://github.com/fireplacetv/volunteer-analytics.git
 cd volunteer-analytics
 ```
 
 ### 2. Set up your Airtable credentials
 
-Create a `.env` file in the repo root (it will be gitignored):
+Copy `.env.example` to `.env` in the repo root (it's gitignored) and fill in:
 
 ```
 AIRTABLE_API_KEY=your_api_key_here
 AIRTABLE_BASE_ID=your_base_id_here
+PII_HASH_KEY=your_key_here
 ```
+
+The pipeline won't run without `PII_HASH_KEY`. `.env.example` explains how to generate one.
 
 #### Getting your API Key
 
@@ -63,13 +66,13 @@ This builds the image locally with Python 3.11, dlt, dbt, and all dependencies p
 ### 4. Run the data pipeline and tests
 
 ```bash
-docker compose run --rm dev bash -c "python dlt/airtable_pipeline/run.py && dbt run && dbt test"
+docker compose run --rm dev bash -c "python dlt/airtable_pipeline/run.py && cd dbt && dbt deps && dbt run && dbt test"
 ```
 
 This single command:
 - Loads data from Airtable into DuckDB (`artifacts/openoakland.duckdb`)
-- Transforms it with dbt staging models
-- Runs automated tests on all staging models
+- Builds the dbt staging and mart models
+- Runs the dbt tests
 
 ### 5. Verify the pipeline worked
 
@@ -115,6 +118,24 @@ Verify your API key and base ID are correct. API keys expire; generate a new one
 ### The DuckDB file is not being created
 Run `docker compose run --rm dev bash -c "python dlt/airtable_pipeline/run.py"` and check the output for errors. The file should appear at `artifacts/openoakland.duckdb` on your host machine.
 
+## When a dbt test fails
+
+Most failures come from data entry. Fix the record in Airtable, then rerun the pipeline. The [dbt docs](https://fireplacetv.github.io/volunteer-analytics/) describe each test.
+
+- **Finding the person:** DuckDB holds only hashed emails, so use the record ID or date to find the row in Airtable.
+- **`no_duplicate_attendance`:** staging already merges exact repeat check-ins. This usually fails when one check-in has a date and its duplicate doesn't, because the mart fills in the event's date.
+- **`accepted_values` warnings:** Airtable has a new option. If it's legitimate, add it to the test in `models.yml`.
+
+## When an Airtable field changes
+
+Renamed and new fields are dropped at ingestion until they're classified, and the dlt log lists them as `Dropped unclassified fields from <table>`.
+
+1. Classify the field in `dlt/airtable_pipeline/airtable_tables.json` (see `dlt/AGENTS.md`).
+2. Update the matching `dbt/models/staging/stg_*.sql` model if it uses the field.
+3. Do a full reload of that table, as described below. Incremental loads only rewrite changed records, so older rows keep the old fields.
+
+**If your DuckDB file was created before PII filtering was added (September 2026), it still holds raw personal data.** Delete it and reload.
+
 ## Backfilling and Data History
 
 ### How Incremental Loads Work
@@ -141,13 +162,13 @@ docker compose run --rm dev bash -c "python dlt/airtable_pipeline/run.py && cd d
 
 **Important:** The table is empty until the reload finishes, and the reload brings back only records that still exist in Airtable. Records deleted in Airtable are gone from the reloaded table. **If you delete and recreate the DuckDB file, all historical data is lost**. Plan data recovery strategies before doing full table replacements.
 
-### Data History Limitations (Phase 1)
+### Data History Limitations
 
 - DuckDB stores the **current state** of all Airtable records, not a full audit trail
 - Deleted records in Airtable remain in DuckDB (not actively removed)
 - If a record is modified retroactively in Airtable and `last_modified` is set to an earlier date, it will not be caught by incremental loads
-- **Phase 2 will add proper historical tracking** (SCD2 or dedicated history tables)
+- Historical tracking (SCD2 or dedicated history tables) is an idea for later: see [#54](https://github.com/fireplacetv/volunteer-analytics/issues/54)
 
 ## Next steps
 
-The pipeline runs all tests on each run (Step 4 above). If a test fails, check `dbt test` output to see which records are missing required fields — these are data-quality issues in Airtable, not code issues. See `roadmap/phase-1/phase1-plan.md` for more context on Phase 1 and beyond.
+Planned work is in [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues).

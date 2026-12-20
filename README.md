@@ -8,35 +8,19 @@ This project extracts volunteer data from Airtable, transforms it with dlt and d
 
 ## Getting started
 
-See `docs/SETUP.md` for setup instructions, and `docs/ARCHITECTURE.md` for how the components fit together.
+See `docs/SETUP.md` for how to set up and run the pipeline, and `docs/ARCHITECTURE.md` for how the components fit together. The [dbt docs](https://fireplacetv.github.io/volunteer-analytics/) describe every model, column and test.
 
 ## Project structure
 
-```
-├── dlt/airtable_pipeline/          # dlt pipeline to extract data from Airtable
-│   ├── source.py                   # Airtable resources and PII filtering (no destination code)
-│   ├── cursors.py                  # incremental cursors read from the destination
-│   ├── run.py                      # entry point: builds the pipeline for the configured destination
-│   └── requirements.txt             # Python dependencies for dlt
-├── dbt/                            # dbt transformations
-│   ├── dbt_project.yml             # dbt project config
-│   ├── profiles.yml                # dbt connection config
-│   ├── requirements.txt            # Python dependencies for dbt
-│   └── models/staging/             # dbt staging models (Phase 1+)
-├── docs/
-│   ├── SETUP.md                    # Setup and troubleshooting guide
-│   └── roadmap/                    # Phase planning and status
-│       ├── phase1-plan.md          # Roadmap for Phase 1 work
-│       └── PHASE1_STATUS.md        # Phase 1 implementation status
-└── README.md                       # This file
-```
+- `dlt/`: extracts data from Airtable, removes or pseudonymizes personal data, and loads it into DuckDB
+- `dbt/`: transforms the loaded data into staging and mart models, with tests
+- `docs/`: setup, architecture, environment variables and design decisions
+- `scripts/`: helper scripts, such as the data report posted on pull requests
+- `.github/`: the CI workflow, which tests the pipeline and publishes the dbt docs
 
-## Phases
+## Planned work
 
-- **Phase 0**: Basic dlt pipeline loads Airtable tables into DuckDB
-- **Phase 1** (current): Containerize with Docker, incremental loads, bridge tables, dbt staging models
-- **Phase 2**: dbt marts, metrics, and business logic
-- **Phase 3**: CI/CD, GitHub Actions automation, deployment
+Open tasks, questions and ideas are in [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues), grouped by [milestone](https://github.com/fireplacetv/volunteer-analytics/milestones). Issues labeled `needs-decision` are waiting on an answer rather than code.
 
 ## Data sources
 
