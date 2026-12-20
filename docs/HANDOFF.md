@@ -51,6 +51,11 @@ cd dbt && dbt docs generate && open target/index.html
    - Foreign keys: volunteer_id → dim_volunteer, project_id → dim_project
    - `email_hash` can be shared by several volunteer records, so join to dim_volunteer on `volunteer_id`
 
+7. **fct_volunteer_activity** — One row per volunteer, date and activity type (signup / event / project).
+   - Columns: volunteer_id, email_hash, date, activity_type
+   - `volunteer_id` is null for check-ins that match no volunteer record; use `email_hash` for those
+   - Project rows are dated the day the model is built, so they move forward on every run
+
 ### Tests
 
 **Generic tests** (in `dbt/models/*/models.yml`):
