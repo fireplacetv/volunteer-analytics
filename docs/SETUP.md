@@ -1,6 +1,6 @@
-# Setup — Volunteer Analytics Platform (Phase 1+)
+# Setup — Volunteer Analytics Platform
 
-This is the Phase 1+ setup guide for local development. Everything runs in Docker containers, so **you only need Docker Desktop installed** — no Python, dlt, or dbt installation needed. For how the pieces fit together, see `ARCHITECTURE.md`.
+This is the setup guide for local development. Everything runs in Docker containers, so **you only need Docker Desktop installed** — no Python, dlt, or dbt installation needed. For how the pieces fit together, see `ARCHITECTURE.md`.
 
 ## Prerequisites
 
@@ -141,13 +141,13 @@ docker compose run --rm dev bash -c "python dlt/airtable_pipeline/run.py && cd d
 
 **Important:** The table is empty until the reload finishes, and the reload brings back only records that still exist in Airtable. Records deleted in Airtable are gone from the reloaded table. **If you delete and recreate the DuckDB file, all historical data is lost**. Plan data recovery strategies before doing full table replacements.
 
-### Data History Limitations (Phase 1)
+### Data History Limitations
 
 - DuckDB stores the **current state** of all Airtable records, not a full audit trail
 - Deleted records in Airtable remain in DuckDB (not actively removed)
 - If a record is modified retroactively in Airtable and `last_modified` is set to an earlier date, it will not be caught by incremental loads
-- **Phase 2 will add proper historical tracking** (SCD2 or dedicated history tables)
+- Historical tracking (SCD2 or dedicated history tables) is an idea for later: see [#54](https://github.com/fireplacetv/volunteer-analytics/issues/54)
 
 ## Next steps
 
-The pipeline runs all tests on each run (Step 4 above). If a test fails, check `dbt test` output to see which records are missing required fields — these are data-quality issues in Airtable, not code issues. See `roadmap/phase-1/phase1-plan.md` for more context on Phase 1 and beyond.
+The pipeline runs all tests on each run (Step 4 above). If a test fails, check `dbt test` output to see which records are missing required fields — these are data-quality issues in Airtable, not code issues. Planned work is in [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues).

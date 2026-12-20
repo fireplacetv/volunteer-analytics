@@ -99,4 +99,4 @@ On push to `main`, pull requests, and manual runs (when `dbt/`, `dlt/`, `scripts
 - Running the pipeline and recovering from problems: [SETUP.md](SETUP.md), [HANDOFF.md](HANDOFF.md)
 - Environment variables: [ENVIRONMENT.md](ENVIRONMENT.md)
 - Rules for agents: `AGENTS.md`, `dlt/AGENTS.md`, `dbt/AGENTS.md`
-- Planned work: [roadmap/](roadmap/)
+- Planned work: [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues)

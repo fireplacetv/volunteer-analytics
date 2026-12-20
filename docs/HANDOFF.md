@@ -1,10 +1,10 @@
-# Operational Runbook: Phase 2 Marts
+# Operational Runbook
 
-This document guides day-to-day operation of the volunteer analytics pipeline after Phase 2 implementation.
+This document guides day-to-day operation of the volunteer analytics pipeline.
 
 ## Quick Start
 
-**To run the pipeline (nightly or manual):**
+**To run the pipeline manually:**
 
 ```bash
 docker compose build
@@ -19,7 +19,7 @@ cd dbt && dbt docs generate && open target/index.html
 
 ---
 
-## What's in Phase 2
+## What's in the Marts
 
 ### Five Mart Models
 
@@ -70,8 +70,7 @@ cd dbt && dbt docs generate && open target/index.html
 - `warn_orphaned_attendance.sql` — Warns if any fct_attendance.volunteer_id is null
 - `warn_orphaned_project_volunteer.sql` — Warns if any fct_project_volunteer links are null
 
-**Source freshness** (dlt load timestamp):
-- Warns if > 36 hours since last successful load
+**Source freshness:** not implemented yet, see [#39](https://github.com/fireplacetv/volunteer-analytics/issues/39)
 
 ---
 
@@ -140,7 +139,7 @@ cd dbt && dbt docs generate && open target/index.html
 - Delete the record (if data entry error)
 - Leave as-is (if intentional, e.g., public event with anonymous attendance)
 
-**Note:** This is a warning (severity: warn), so nightly build completes. Check logs to investigate.
+**Note:** This is a warning (severity: warn), so the build completes. Check logs to investigate.
 
 ---
 
@@ -181,15 +180,15 @@ If Airtable field names change, update the field lists in `dlt/airtable_pipeline
 
 ## Monitoring
 
-**Nightly Build (CI):**
-- Runs via `.github/workflows/dbt.yml`
+**CI Build:**
+- Runs via `.github/workflows/dbt.yml` on pull requests, pushes to `main` and manual dispatch. There is no scheduled run yet, see [#38](https://github.com/fireplacetv/volunteer-analytics/issues/38)
+- `dbt test` failures are logged but don't fail the job, see [#40](https://github.com/fireplacetv/volunteer-analytics/issues/40)
 - Steps: dlt ingestion → dbt run → dbt test → dbt docs generate
 - On failure: GitHub Actions notification (check logs)
 - On success: dbt docs site updated
 
 **Source Freshness:**
-- Monitored by dbt source freshness test (warns if > 36 hours old)
-- Check in dbt logs: "Freshness threshold: ..."
+- Not monitored yet, see [#39](https://github.com/fireplacetv/volunteer-analytics/issues/39)
 
 **Manual Run:**
 - Use docker compose (see Quick Start section above)
@@ -202,9 +201,9 @@ If Airtable field names change, update the field lists in `dlt/airtable_pipeline
 ### Step 1: Understand the Project
 
 1. Read `docs/SETUP.md` — Project setup and environment
-2. Read `docs/roadmap/phase-2/phase-2-plan.md` — Original Phase 2 spec
-3. Read `docs/roadmap/phase-2/PHASE2_MASTER.md` — Consolidated Phase 2 plan
-4. Read `docs/DECISIONS.md` — Design rationale (this helps with edge cases)
+2. Read `docs/ARCHITECTURE.md` — How the components fit together
+3. Read `docs/DECISIONS.md` — Design rationale (this helps with edge cases)
+4. Browse [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues) — Planned work and open questions
 
 ### Step 2: Understand the Data
 
@@ -272,12 +271,9 @@ Check dbt logs for specific errors.
 
 ---
 
-## Future Work (Phase 3+)
+## Future Work
 
-- **Multi-Select Parsing:** Normalize skills, availability, language_fluency into separate tables
-- **Metrics:** Build `volunteer_participation_summary`, retention models, demographic reporting
-- **Incremental Loads:** Optimize dbt runs with incremental strategies
-- **Public Reporting:** Deploy Evidence reporting site with PII-filtered data
+See [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues).
 
 ---
 
@@ -285,9 +281,9 @@ Check dbt logs for specific errors.
 
 - **Local Airtable base:** [Link to Airtable](https://airtable.com/app/...) (shared with team)
 - **CI Workflow:** `.github/workflows/dbt.yml`
-- **dbt Docs:** [Generated site](#) (deployed to GitHub Pages after nightly run)
+- **dbt Docs:** [Generated site](#) (deployed to GitHub Pages from `main`)
 - **dbt Cloud:** Not in use; running locally via docker compose and CI
 
 ---
 
-**Questions?** Check DECISIONS.md for design rationale. If still unclear, reach out to the project lead or review `roadmap/phase-2/phase-2-plan.md`.
+**Questions?** Check DECISIONS.md for design rationale. If still unclear, reach out to the project lead.

@@ -22,21 +22,19 @@ See `docs/SETUP.md` for setup instructions, and `docs/ARCHITECTURE.md` for how t
 │   ├── dbt_project.yml             # dbt project config
 │   ├── profiles.yml                # dbt connection config
 │   ├── requirements.txt            # Python dependencies for dbt
-│   └── models/staging/             # dbt staging models (Phase 1+)
+│   └── models/                     # dbt staging and mart models
 ├── docs/
-│   ├── SETUP.md                    # Setup and troubleshooting guide
-│   └── roadmap/                    # Phase planning and status
-│       ├── phase1-plan.md          # Roadmap for Phase 1 work
-│       └── PHASE1_STATUS.md        # Phase 1 implementation status
+│   ├── ARCHITECTURE.md             # How the components fit together
+│   ├── DECISIONS.md                # Design decisions and their reasons
+│   ├── ENVIRONMENT.md              # Environment variables
+│   ├── HANDOFF.md                  # Operational runbook
+│   └── SETUP.md                    # Setup and troubleshooting guide
 └── README.md                       # This file
 ```
 
-## Phases
+## Planned work
 
-- **Phase 0**: Basic dlt pipeline loads Airtable tables into DuckDB
-- **Phase 1** (current): Containerize with Docker, incremental loads, bridge tables, dbt staging models
-- **Phase 2**: dbt marts, metrics, and business logic
-- **Phase 3**: CI/CD, GitHub Actions automation, deployment
+Open tasks, questions and ideas are in [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues), grouped by [milestone](https://github.com/fireplacetv/volunteer-analytics/milestones). Issues labeled `needs-decision` are waiting on an answer rather than code.
 
 ## Data sources
 

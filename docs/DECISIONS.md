@@ -95,18 +95,17 @@ To start using a field: move it from `unused` to `allow` (or `pseudonymize`) in 
 
 ---
 
-## Deferred Multi-Select Parsing (Phase 3)
+## Deferred Multi-Select Parsing
 
-**Decision:** Fields like availability[], language_fluency[], nonprofit_skills[], tech_skills[], skills_to_develop[], roles_interested_in[] are extracted in `stg_volunteers` but not normalized (stored as raw json).
+**Decision:** Fields like availability[], language_fluency[], nonprofit_skills[], tech_skills[], skills_to_develop[], roles_interested_in[] are loaded into the raw `json_blob` but not extracted in `stg_volunteers` or normalized.
 
-**Why:** Phase 2 focuses on core dims/facts for reporting structure. Phase 3 will parse these multi-select arrays into normalized tables for metrics and reporting.
+**Why:** The first marts focus on core dims/facts. Parsing these arrays into normalized tables for metrics and reporting is tracked in [#46](https://github.com/fireplacetv/volunteer-analytics/issues/46).
 
-**Trade-off:** Deferred fields available in staging for urgent queries, but not in marts. Adds Phase 3 work to complete the schema.
+**Trade-off:** Deferred fields can be queried from the raw `json_blob` if urgent, but aren't in staging or the marts.
 
 **Implementation:**
-- `stg_volunteers` contains json_extract of these fields as-is (arrays or json objects)
 - `dim_volunteer` does not include these columns
-- Phase 3 task: create normalized tables (e.g., `volunteer_skills`, `volunteer_availability`) and populate from staging
+- The planned shape is normalized tables (e.g., `volunteer_skills`, `volunteer_availability`)
 
 ---
 
@@ -114,36 +113,38 @@ To start using a field: move it from `unused` to `allow` (or `pseudonymize`) in 
 
 **Decision:** `fct_attendance.volunteer_id` has a hard `relationships` test (severity: error). Warn tests catch orphaned rows separately.
 
-**Why:** Foreign key integrity is critical for fact table joins. However, data-entry errors (missing volunteer link) shouldn't break the nightly build; they should be visible.
+**Why:** Foreign key integrity is critical for fact table joins. However, data-entry errors (missing volunteer link) shouldn't break the build; they should be visible.
 
 **Trade-off:** The `relationships` test will fail if orphaned attendance exists. A separate singular `warn_orphaned_attendance` test reports count without blocking.
 
 **Implementation:**
 - `fct_attendance.volunteer_id` includes `relationships` test (error by default)
 - Separate singular test `warn_orphaned_attendance.sql` counts and warns
-- If nightly build fails on relationships, check Airtable for unlinked attendance records and fix the source data
+- If the build fails on relationships, check Airtable for unlinked attendance records and fix the source data
 
 ---
 
 ## Deferred: Incremental Loading
 
-**Decision:** Phase 2 does full refreshes. Incremental dbt runs deferred to Phase 3.
+**Decision:** dbt does full refreshes. Incremental dbt runs are an idea for later ([#54](https://github.com/fireplacetv/volunteer-analytics/issues/54)).
 
 **Why:** The project has small data volumes. Full refreshes are fast and guarantee correctness. Incremental logic adds complexity without current benefit.
 
-**Trade-off:** Pipeline runs `dbt run` followed by a separate `dbt test` step each nightly (rather than a single `dbt build`), so all models finish building even if an upstream test fails — this makes it easy to tell a data-quality failure apart from a build/syntax failure. Phase 3 can optimize with incremental strategies once data volume warrants it.
+**Trade-off:** Pipeline runs `dbt run` followed by a separate `dbt test` step (rather than a single `dbt build`), so all models finish building even if an upstream test fails — this makes it easy to tell a data-quality failure apart from a build/syntax failure. Incremental strategies can wait until data volume warrants it.
 
 ---
 
 ## Freshness Check
 
-**Decision:** A source freshness check warns if dlt load timestamp is > 36 hours old.
+**Status:** Not implemented yet. Tracked in [#39](https://github.com/fireplacetv/volunteer-analytics/issues/39).
+
+**Decision:** A source freshness check should warn if the last dlt load is > 36 hours old.
 
 **Why:** Monitors that the Airtable ingestion is running. Non-blocking (severity: warn) to avoid false outages.
 
 **Implementation:**
-- `sources.yml` includes `loaded_at_field: last_modified` (or appropriate dlt timestamp column)
-- Configured with `warn_after: {count: 36, period: hour}`
+- Measure from dlt's load time, not `last_modified`, which is when a record was edited in Airtable
+- Configure with `warn_after: {count: 36, period: hour}`
 
 ---
 
@@ -151,7 +152,7 @@ To start using a field: move it from `unused` to `allow` (or `pseudonymize`) in 
 
 **Decision:** dbt docs are generated in CI and deployed to GitHub Pages (or equivalent). Audience is internal (project team).
 
-**Why:** Enables stakeholders to understand schema, lineage, and column definitions without touching SQL. Public Evidence reporting is Phase 3+ (with PII filtering).
+**Why:** Enables stakeholders to understand schema, lineage, and column definitions without touching SQL. The Evidence reporting site is tracked in [#50](https://github.com/fireplacetv/volunteer-analytics/issues/50), and its audience in [#43](https://github.com/fireplacetv/volunteer-analytics/issues/43).
 
 **Implementation:**
 - `.github/workflows/dbt.yml` includes `dbt docs generate` step
@@ -160,21 +161,7 @@ To start using a field: move it from `unused` to `allow` (or `pseudonymize`) in 
 
 ---
 
-## Summary of Phase 2 vs. Phase 3
-
-| Aspect | Phase 2 | Phase 3+ |
-|--------|---------|----------|
-| Dims/Facts | ✅ Built | — |
-| PII Filtering | ✅ dlt-level allowlist + pseudonymization | Aggregate-only public reporting |
-| Multi-Select Parsing | Deferred (raw in staging) | Normalized tables |
-| Incremental Loads | Full refresh | Optimized incremental |
-| Public Reporting | Not yet | Evidence site (PII-filtered) |
-| Metrics | Not in scope | volunteer_participation_summary, retention, etc. |
-
----
-
 ## References
 
-- See `roadmap/phase-2/PHASE2_MASTER.md` for full implementation guide
 - See `HANDOFF.md` for operational runbook
-- See `roadmap/phase-2/phase-2-plan.md` for original spec
+- See [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues) for planned work
