@@ -26,7 +26,7 @@ Subproject files add to the rules here. They don't replace them.
 - `docs/ARCHITECTURE.md`: how the components fit together, from Airtable to the published docs. Read it first if you're new to the repo.
 - `docs/SETUP.md`: Docker setup, running the pipeline, backfills, and troubleshooting.
 - `docs/ENVIRONMENT.md`: environment variables, including `DUCKDB_PATH` and `DESTINATION_TYPE`.
-- `docs/DECISIONS.md`: design decisions, including the PII approach and the `event_id = 0` convention. Read it before changing marts or ingestion.
+- `docs/DECISIONS.md`: reasons behind design choices. Read it only when you're changing or questioning one; the everyday rules are in the subproject guides.
 - `docs/HANDOFF.md`: operational runbook for the marts.
 
 ## Commands
@@ -50,6 +50,7 @@ The `.env` file in the repo root must define `AIRTABLE_API_KEY`, `AIRTABLE_BASE_
 
 ## Working conventions
 
-- Planned work lives in [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues), not in docs. Check for an existing issue before starting, and put `Closes #N` in the PR. Issues are public, so never put personal data or Airtable record details in them. Record design decisions in `docs/DECISIONS.md`.
+- Planned work lives in [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues), not in docs. Check for an existing issue before starting, and put `Closes #N` in the PR. Issues are public, so never put personal data or Airtable record details in them.
+- Add to `docs/DECISIONS.md` only when the reason for a choice isn't clear from the code, and keep it to a few lines.
 - Before opening a PR, run the full pipeline and `dbt test` in the container. CI builds the dbt docs from the same code.
 - Keep documentation in sync with behavior. If you change a command, variable, or model, update the matching file under `docs/` rather than duplicating its content here.
