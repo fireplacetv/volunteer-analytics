@@ -81,7 +81,6 @@
       "unused": {
         "Project Volunteers": "Linked-record back-reference; the relationship is loaded from the junction table",
         "Volunteer Assignments": "Linked-record back-reference; the relationship is loaded from the junction table",
-        "Volunteers": "Linked-record back-reference; the relationship is loaded from the junction table",
         "Outreach Log": "Linked-record back-reference; the Outreach Log table is not loaded",
         "Project Lead(s)": "PII: names people",
         "Is Lead Active?": "PII risk: free text about a person",
