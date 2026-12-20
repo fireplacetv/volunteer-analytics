@@ -12,24 +12,11 @@ See `docs/SETUP.md` for how to set up and run the pipeline, and `docs/ARCHITECTU
 
 ## Project structure
 
-```
-├── dlt/airtable_pipeline/          # dlt pipeline to extract data from Airtable
-│   ├── source.py                   # Airtable resources and PII filtering (no destination code)
-│   ├── cursors.py                  # incremental cursors read from the destination
-│   ├── run.py                      # entry point: builds the pipeline for the configured destination
-│   └── requirements.txt             # Python dependencies for dlt
-├── dbt/                            # dbt transformations
-│   ├── dbt_project.yml             # dbt project config
-│   ├── profiles.yml                # dbt connection config
-│   ├── requirements.txt            # Python dependencies for dbt
-│   └── models/                     # dbt staging and mart models
-├── docs/
-│   ├── ARCHITECTURE.md             # How the components fit together
-│   ├── DECISIONS.md                # Design decisions and their reasons
-│   ├── ENVIRONMENT.md              # Environment variables
-│   └── SETUP.md                    # Setup and troubleshooting guide
-└── README.md                       # This file
-```
+- `dlt/`: extracts data from Airtable, removes or pseudonymizes personal data, and loads it into DuckDB
+- `dbt/`: transforms the loaded data into staging and mart models, with tests
+- `docs/`: setup, architecture, environment variables and design decisions
+- `scripts/`: helper scripts, such as the data report posted on pull requests
+- `.github/`: the CI workflow, which tests the pipeline and publishes the dbt docs
 
 ## Planned work
 
