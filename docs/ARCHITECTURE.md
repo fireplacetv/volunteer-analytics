@@ -87,7 +87,7 @@ On push to `main`, pull requests, and manual runs (when `dbt/`, `dlt/`, `scripts
 
 1. Builds the container image.
 2. Runs the dlt unit tests, then the dlt load.
-3. Runs `dbt deps && dbt parse && dbt run`, then `dbt test`.
+3. Runs `dbt deps && dbt parse && dbt run`, then `dbt test`. Test failures are logged but don't fail the job.
 4. Generates a data report and posts it to the pull request.
 5. Generates the dbt docs and uploads `dbt/target/` as a Pages artifact.
 6. Comments on the pull request with the CI status.
@@ -96,7 +96,8 @@ On push to `main`, pull requests, and manual runs (when `dbt/`, `dlt/`, `scripts
 ## Where to look next
 
 - Choices and their reasons: [DECISIONS.md](DECISIONS.md)
-- Running the pipeline and recovering from problems: [SETUP.md](SETUP.md), [HANDOFF.md](HANDOFF.md)
+- Running the pipeline and recovering from problems: [SETUP.md](SETUP.md)
+- Models, columns and tests: [dbt docs](https://fireplacetv.github.io/volunteer-analytics/)
 - Environment variables: [ENVIRONMENT.md](ENVIRONMENT.md)
 - Rules for agents: `AGENTS.md`, `dlt/AGENTS.md`, `dbt/AGENTS.md`
 - Planned work: [GitHub Issues](https://github.com/fireplacetv/volunteer-analytics/issues)

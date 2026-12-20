@@ -8,7 +8,7 @@ This project extracts volunteer data from Airtable, transforms it with dlt and d
 
 ## Getting started
 
-See `docs/SETUP.md` for setup instructions, and `docs/ARCHITECTURE.md` for how the components fit together.
+See `docs/SETUP.md` for how to set up and run the pipeline, and `docs/ARCHITECTURE.md` for how the components fit together. The [dbt docs](https://fireplacetv.github.io/volunteer-analytics/) describe every model, column and test.
 
 ## Project structure
 
@@ -27,7 +27,6 @@ See `docs/SETUP.md` for setup instructions, and `docs/ARCHITECTURE.md` for how t
 │   ├── ARCHITECTURE.md             # How the components fit together
 │   ├── DECISIONS.md                # Design decisions and their reasons
 │   ├── ENVIRONMENT.md              # Environment variables
-│   ├── HANDOFF.md                  # Operational runbook
 │   └── SETUP.md                    # Setup and troubleshooting guide
 └── README.md                       # This file
 ```

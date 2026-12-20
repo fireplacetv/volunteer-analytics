@@ -24,10 +24,9 @@ Subproject files add to the rules here. They don't replace them.
 
 - `README.md`: project structure.
 - `docs/ARCHITECTURE.md`: how the components fit together, from Airtable to the published docs. Read it first if you're new to the repo.
-- `docs/SETUP.md`: Docker setup, running the pipeline, backfills, and troubleshooting.
+- `docs/SETUP.md`: Docker setup, running the pipeline, failing tests, Airtable field changes, backfills, and troubleshooting.
 - `docs/ENVIRONMENT.md`: environment variables, including `DUCKDB_PATH` and `DESTINATION_TYPE`.
 - `docs/DECISIONS.md`: reasons behind design choices. Read it only when you're changing or questioning one; the everyday rules are in the subproject guides.
-- `docs/HANDOFF.md`: operational runbook for the marts.
 
 ## Commands
 

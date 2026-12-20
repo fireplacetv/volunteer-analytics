@@ -37,5 +37,5 @@ CI runs `dbt deps && dbt parse && dbt run`, then `dbt test`, then `dbt docs gene
 - **Preserve raw data in staging.** `stg_project_volunteers` keeps the full `json_blob` with arrays intact. Don't flatten it there.
 - **Pick the severity on purpose.** Use `warn` for data-quality issues that come from Airtable, and `error` for problems in our own logic (for example, duplicate attendance rows). `models.yml` sets `accepted_values` to `warn`.
 - **Use `QUALIFY` and `json_extract_string` for DuckDB SQL.** The dbt_utils default for deduplication drops rows containing nulls on DuckDB, which is why `duckdb__deduplicate.sql` exists.
-- **Monthly meetings use `event_id = 0`.** `fct_attendance` takes `occasion_date` from the attendance row, not the event row. Don't change that without updating `docs/DECISIONS.md` and `docs/HANDOFF.md`.
+- **Monthly meetings use `event_id = 0`.** `fct_attendance` takes `occasion_date` from the attendance row, not the event row. Don't change that without updating `docs/DECISIONS.md`.
 - **Don't commit `target/`, `logs/`, or `dbt_packages/`.** They're gitignored and regenerated.
